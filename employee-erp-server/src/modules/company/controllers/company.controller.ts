@@ -1,7 +1,7 @@
 import { type Request, type Response, type NextFunction } from "express";
 import * as companyService from "../services/company.service.js";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
-import { parsePagination } from "@/utils/pagination.util.js";
+import { parseAdvancedQuery, getPaginationSkip } from "@/utils/query.util.js";
 import { getParam } from "@/utils/request.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import {
@@ -38,11 +38,11 @@ export async function listCompanies(
   next: NextFunction
 ): Promise<void> {
   try {
-    const pagination = parsePagination(req);
+    const query = parseAdvancedQuery(req);
     const search = req.query["search"] as string | undefined;
 
     const { companies, total } = await companyService.listCompanies(
-      pagination,
+      query,
       search
     );
 
@@ -50,7 +50,7 @@ export async function listCompanies(
       res,
       { companies },
       HTTP_STATUS.OK,
-      buildPaginationMeta(pagination.page, pagination.limit, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

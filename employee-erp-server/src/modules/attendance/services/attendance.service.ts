@@ -8,7 +8,8 @@ import {
   type MarkAttendanceInput,
   type AttendanceQuery,
 } from "../schemas/attendance.schema.js";
-import { getPaginationSkip } from "@/utils/pagination.util.js";
+import { type PaginationQuery } from "@/types/index.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
 
 // ---------------------------------------------------------------------------
 // markAttendance — create or overwrite a single attendance record
@@ -61,33 +62,39 @@ export async function markAttendance(
 // ---------------------------------------------------------------------------
 export async function listAttendance(
   companyId: string,
-  query: AttendanceQuery
+  query: PaginationQuery
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
-  if (query.employeeId) {
-    filter["employeeId"] = new mongoose.Types.ObjectId(query.employeeId);
+  // Handle specific Attendance filters
+  if (filter.employeeId) {
+    filter.employeeId = new mongoose.Types.ObjectId(filter.employeeId);
   }
 
-  if (query.status) filter["status"] = query.status;
+  if (filter.month || filter.year) {
+    const month = parseInt(filter.month, 10);
+    const year = parseInt(filter.year, 10);
 
-  // Filter by month/year if provided.
-  if (query.month && query.year) {
-    const startDate = new Date(Date.UTC(query.year, query.month - 1, 1));
-    const endDate = new Date(Date.UTC(query.year, query.month, 0, 23, 59, 59));
-    filter["date"] = { $gte: startDate, $lte: endDate };
-  } else if (query.year) {
-    const startDate = new Date(Date.UTC(query.year, 0, 1));
-    const endDate = new Date(Date.UTC(query.year, 11, 31, 23, 59, 59));
-    filter["date"] = { $gte: startDate, $lte: endDate };
+    if (!isNaN(year)) {
+      if (!isNaN(month)) {
+        const startDate = new Date(Date.UTC(year, month - 1, 1));
+        const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59));
+        filter.date = { $gte: startDate, $lte: endDate };
+      } else {
+        const startDate = new Date(Date.UTC(year, 0, 1));
+        const endDate = new Date(Date.UTC(year, 11, 31, 23, 59, 59));
+        filter.date = { $gte: startDate, $lte: endDate };
+      }
+    }
+    delete filter.month;
+    delete filter.year;
   }
 
   const [records, total] = await Promise.all([
     Attendance.find(filter)
       .populate("employeeId", "fullName employeeId department")
-      .sort({ date: -1 })
+      .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
     Attendance.countDocuments(filter),

@@ -1,12 +1,12 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
 import { getParam } from "@/utils/request.util.js";
+import { parseAdvancedQuery } from "@/utils/query.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import * as taskService from "../services/task.service.js";
 import {
   type CreateTaskInput,
   type UpdateTaskInput,
-  type TaskQuery,
 } from "../schemas/task.schema.js";
 
 // ============================================================================
@@ -36,18 +36,21 @@ export async function listTasks(
   next: NextFunction
 ): Promise<void> {
   try {
-    const query = req.query as unknown as TaskQuery;
+    const query = parseAdvancedQuery(req);
+    const search = req.query["search"] as string | undefined;
+
     const { tasks, total } = await taskService.listTasks(
       req.user.companyId!,
       query,
       req.user.userId,
-      req.user.role as any
+      req.user.role as any,
+      search
     );
     sendSuccess(
       res,
       { tasks },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page ?? 1, query.limit ?? 20, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

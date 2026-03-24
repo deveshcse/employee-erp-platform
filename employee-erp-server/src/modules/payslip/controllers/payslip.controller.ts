@@ -1,11 +1,11 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
 import { getParam } from "@/utils/request.util.js";
+import { parseAdvancedQuery } from "@/utils/query.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import * as payslipService from "../services/payslip.service.js";
 import {
   type CreatePayslipInput,
-  type PayslipQuery,
 } from "../schemas/payslip.schema.js";
 
 // ============================================================================
@@ -35,17 +35,16 @@ export async function listPayslips(
   next: NextFunction
 ): Promise<void> {
   try {
-    const query = req.query as unknown as PayslipQuery;
+    const query = parseAdvancedQuery(req);
     const { payslips, total } = await payslipService.listPayslips(
       req.user.companyId!,
-      { page: query.page, limit: query.limit },
       query
     );
     sendSuccess(
       res,
       { payslips },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page ?? 1, query.limit ?? 20, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

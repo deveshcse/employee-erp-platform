@@ -1,12 +1,12 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
+import { parseAdvancedQuery } from "@/utils/query.util.js";
 import { getParam } from "@/utils/request.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import * as employeeService from "../services/employee.service.js";
 import {
   type CreateEmployeeInput,
   type UpdateEmployeeInput,
-  type ListEmployeesQuery,
 } from "../schemas/employee.schema.js";
 
 // ============================================================================
@@ -36,16 +36,19 @@ export async function listEmployees(
   next: NextFunction
 ): Promise<void> {
   try {
-    const query = req.query as unknown as ListEmployeesQuery;
+    const query = parseAdvancedQuery(req);
+    const search = req.query["search"] as string | undefined;
+
     const { employees, total } = await employeeService.listEmployees(
       req.user.companyId!,
-      query
+      query,
+      search
     );
     sendSuccess(
       res,
       { employees },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page ?? 1, query.limit ?? 20, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

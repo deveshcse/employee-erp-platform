@@ -1,11 +1,11 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
+import { parseAdvancedQuery } from "@/utils/query.util.js";
 import { getParam } from "@/utils/request.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import * as attendanceService from "../services/attendance.service.js";
 import {
   type MarkAttendanceInput,
-  type AttendanceQuery,
 } from "../schemas/attendance.schema.js";
 
 // ============================================================================
@@ -35,7 +35,7 @@ export async function listAttendance(
   next: NextFunction
 ): Promise<void> {
   try {
-    const query = req.query as unknown as AttendanceQuery;
+    const query = parseAdvancedQuery(req);
     const { records, total } = await attendanceService.listAttendance(
       req.user.companyId!,
       query
@@ -44,7 +44,7 @@ export async function listAttendance(
       res,
       { records },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page ?? 1, query.limit ?? 20, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

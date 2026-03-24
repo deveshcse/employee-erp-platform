@@ -8,14 +8,13 @@ import { NotFoundError } from "@/utils/errors.util.js";
 import {
   type CreateLeadInput,
   type UpdateLeadInput,
-  type LeadQuery,
   type CreateQuotationInput,
   type CreateInvoiceInput,
   type UpdatePaymentStatusInput,
 } from "../schemas/crm.schema.js";
 import { generateDocumentNumber } from "@/utils/document-number.util.js";
-import { getPaginationSkip } from "@/utils/pagination.util.js";
 import { type PaginationQuery } from "@/types/index.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
 
 // ============================================================================
 // LEAD SERVICE
@@ -44,20 +43,21 @@ export async function createLead(
   return lead;
 }
 
-export async function listLeads(companyId: string, query: LeadQuery) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
+export async function listLeads(
+  companyId: string,
+  query: PaginationQuery,
+  search?: string
+) {
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
-  if (query.status) filter["status"] = query.status;
-  if (query.source) filter["leadSource"] = query.source;
-  if (query.search) filter["$text"] = { $search: query.search };
+  if (search) filter["$text"] = { $search: search };
 
   const [leads, total] = await Promise.all([
     Lead.find(filter)
       .populate("assignedTo", "fullName employeeId")
       .populate("createdBy", "name email")
-      .sort({ createdAt: -1 })
+      .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
     Lead.countDocuments(filter),
@@ -164,19 +164,16 @@ export async function createQuotation(
 
 export async function listQuotations(
   companyId: string,
-  pagination: PaginationQuery,
-  status?: string
+  query: PaginationQuery
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
-  if (status) filter["status"] = status;
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   const [quotations, total] = await Promise.all([
     Quotation.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(getPaginationSkip(pagination.page, pagination.limit))
-      .limit(pagination.limit),
+      .sort(sort)
+      .skip(getPaginationSkip(query.page, query.limit))
+      .limit(query.limit),
     Quotation.countDocuments(filter),
   ]);
 
@@ -234,19 +231,16 @@ export async function createInvoice(
 
 export async function listInvoices(
   companyId: string,
-  pagination: PaginationQuery,
-  filters: { paymentStatus?: string }
+  query: PaginationQuery
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
-  if (filters.paymentStatus) filter["paymentStatus"] = filters.paymentStatus;
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   const [invoices, total] = await Promise.all([
     Invoice.find(filter)
-      .sort({ createdAt: -1 })
-      .skip(getPaginationSkip(pagination.page, pagination.limit))
-      .limit(pagination.limit),
+      .sort(sort)
+      .skip(getPaginationSkip(query.page, query.limit))
+      .limit(query.limit),
     Invoice.countDocuments(filter),
   ]);
 

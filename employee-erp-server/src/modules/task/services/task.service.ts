@@ -7,10 +7,10 @@ import { NotFoundError, ForbiddenError } from "@/utils/errors.util.js";
 import {
   type CreateTaskInput,
   type UpdateTaskInput,
-  type TaskQuery,
 } from "../schemas/task.schema.js";
 export type UpdateTaskStatusInput = { status: (typeof TASK_STATUS)[keyof typeof TASK_STATUS] };
-import { getPaginationSkip } from "@/utils/pagination.util.js";
+import { type PaginationQuery } from "@/types/index.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
 import { type Role } from "@/constants/index.js";
 
 // ---------------------------------------------------------------------------
@@ -58,13 +58,13 @@ export async function createTask(
 // ---------------------------------------------------------------------------
 export async function listTasks(
   companyId: string,
-  query: TaskQuery,
+  query: PaginationQuery,
   requestingUserId: string,
-  requestingRole: Role
+  requestingRole: Role,
+  search?: string
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   // Employees can only see their own tasks.
   if (requestingRole === ROLES.EMPLOYEE) {
@@ -74,19 +74,17 @@ export async function listTasks(
     });
     if (!employee) throw new NotFoundError("Employee record for current user");
     filter["assignedTo"] = employee._id;
-  } else if (query.assignedTo) {
-    filter["assignedTo"] = new mongoose.Types.ObjectId(query.assignedTo);
+  } else if (filter.assignedTo) {
+    filter.assignedTo = new mongoose.Types.ObjectId(filter.assignedTo);
   }
 
-  if (query.status) filter["status"] = query.status;
-  if (query.priority) filter["priority"] = query.priority;
-  if (query.search) filter["$text"] = { $search: query.search };
+  if (search) filter["$text"] = { $search: search };
 
   const [tasks, total] = await Promise.all([
     Task.find(filter)
       .populate("assignedTo", "fullName employeeId")
       .populate("assignedBy", "name email")
-      .sort({ createdAt: -1 })
+      .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
     Task.countDocuments(filter),

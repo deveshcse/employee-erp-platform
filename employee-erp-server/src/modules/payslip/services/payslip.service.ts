@@ -7,8 +7,8 @@ import { ATTENDANCE_STATUS, PAYMENT_STATUS } from "@/constants/index.js";
 import { NotFoundError, ConflictError, AppError } from "@/utils/errors.util.js";
 import { HTTP_STATUS, ERROR_CODES } from "@/constants/index.js";
 import { type CreatePayslipInput as GeneratePayslipInput } from "../schemas/payslip.schema.js";
-import { getPaginationSkip } from "@/utils/pagination.util.js";
 import { type PaginationQuery } from "@/types/index.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
 
 // ---------------------------------------------------------------------------
 // generatePayslip
@@ -130,25 +130,24 @@ export async function generatePayslip(
 // ---------------------------------------------------------------------------
 export async function listPayslips(
   companyId: string,
-  pagination: PaginationQuery,
-  filters: { employeeId?: string; month?: number; year?: number }
+  query: PaginationQuery
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
+  const { filter, sort } = buildMongooseQuery(query);
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
-  if (filters.employeeId) {
-    filter["employeeId"] = new mongoose.Types.ObjectId(filters.employeeId);
+  if (filter.employeeId) {
+    filter.employeeId = new mongoose.Types.ObjectId(filter.employeeId);
   }
-  if (filters.month) filter["month"] = filters.month;
-  if (filters.year) filter["year"] = filters.year;
+
+  // If no custom sort is provided, default to chronological order
+  const finalSort = query.sortBy ? sort : { year: -1, month: -1 };
 
   const [payslips, total] = await Promise.all([
     Payslip.find(filter)
       .populate("employeeId", "fullName employeeId department")
-      .sort({ year: -1, month: -1 })
-      .skip(getPaginationSkip(pagination.page, pagination.limit))
-      .limit(pagination.limit),
+      .sort(finalSort)
+      .skip(getPaginationSkip(query.page, query.limit))
+      .limit(query.limit),
     Payslip.countDocuments(filter),
   ]);
 

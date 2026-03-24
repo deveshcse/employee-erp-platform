@@ -1,13 +1,12 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { sendSuccess, buildPaginationMeta } from "@/utils/response.util.js";
 import { getParam } from "@/utils/request.util.js";
-import { parsePagination } from "@/utils/pagination.util.js";
+import { parseAdvancedQuery } from "@/utils/query.util.js";
 import { HTTP_STATUS } from "@/constants/index.js";
 import * as crmService from "../services/crm.service.js";
 import {
   type CreateLeadInput,
   type UpdateLeadInput,
-  type LeadQuery,
   type CreateQuotationInput,
   type CreateInvoiceInput,
   type UpdatePaymentStatusInput,
@@ -40,16 +39,18 @@ export async function listLeads(
   next: NextFunction
 ): Promise<void> {
   try {
-    const query = req.query as unknown as LeadQuery;
+    const query = parseAdvancedQuery(req);
+    const search = req.query["search"] as string | undefined;
     const { leads, total } = await crmService.listLeads(
       req.user.companyId!,
-      query
+      query,
+      search
     );
     sendSuccess(
       res,
       { leads },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page ?? 1, query.limit ?? 20, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);
@@ -116,18 +117,16 @@ export async function listQuotations(
   next: NextFunction
 ): Promise<void> {
   try {
-    const pagination = parsePagination(req);
-    const status = req.query["status"] as string | undefined;
+    const query = parseAdvancedQuery(req);
     const { quotations, total } = await crmService.listQuotations(
       req.user.companyId!,
-      pagination,
-      status
+      query
     );
     sendSuccess(
       res,
       { quotations },
       HTTP_STATUS.OK,
-      buildPaginationMeta(pagination.page, pagination.limit, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);
@@ -177,18 +176,16 @@ export async function listInvoices(
   next: NextFunction
 ): Promise<void> {
   try {
-    const pagination = parsePagination(req);
-    const paymentStatus = req.query["paymentStatus"] as string | undefined;
+    const query = parseAdvancedQuery(req);
     const { invoices, total } = await crmService.listInvoices(
       req.user.companyId!,
-      pagination,
-      { paymentStatus }
+      query
     );
     sendSuccess(
       res,
       { invoices },
       HTTP_STATUS.OK,
-      buildPaginationMeta(pagination.page, pagination.limit, total)
+      buildPaginationMeta(query.page, query.limit, total)
     );
   } catch (error) {
     next(error);

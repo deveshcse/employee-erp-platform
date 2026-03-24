@@ -41,6 +41,9 @@ export type ApiResponse<T = unknown> = SuccessResponse<T> | ErrorResponse;
 export interface PaginationQuery {
   page: number;
   limit: number;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  filters?: Record<string, any>;
 }
 
 export interface ResponseMeta {

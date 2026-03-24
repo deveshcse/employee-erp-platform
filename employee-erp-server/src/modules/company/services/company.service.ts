@@ -9,7 +9,9 @@ import {
   type UpdateCompanyInput,
 } from "../schemas/company.schema.js";
 import { type PaginationQuery } from "@/types/index.js";
-import { getPaginationSkip } from "@/utils/pagination.util.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
+import { Employee } from "@/modules/employee/models/employee.model.js";
+import { Attendance } from "@/modules/attendance/models/attendance.model.js";
 
 // ---------------------------------------------------------------------------
 // createCompany
@@ -99,10 +101,10 @@ export async function createCompany(input: CreateCompanyInput) {
 // listCompanies — paginated list for SuperAdmin dashboard
 // ---------------------------------------------------------------------------
 export async function listCompanies(
-  pagination: PaginationQuery,
+  query: PaginationQuery,
   search?: string
 ) {
-  const filter: Record<string, unknown> = {};
+  const { filter, sort } = buildMongooseQuery(query);
 
   if (search) {
     filter["$text"] = { $search: search };
@@ -111,9 +113,9 @@ export async function listCompanies(
   const [companies, total] = await Promise.all([
     Company.find(filter)
       .populate("adminId", "name email")
-      .sort({ createdAt: -1 })
-      .skip(getPaginationSkip(pagination.page, pagination.limit))
-      .limit(pagination.limit),
+      .sort(sort)
+      .skip(getPaginationSkip(query.page, query.limit))
+      .limit(query.limit),
     Company.countDocuments(filter),
   ]);
 
@@ -177,8 +179,6 @@ export async function getCompanyStats(companyId: string) {
   const company = await Company.findById(companyId);
   if (!company) throw new NotFoundError("Company");
 
-  const { Employee } = await import("@/modules/employee/models/employee.model");
-  const { Attendance } = await import("@/modules/attendance/models/attendance.model");
 
   const [employeeStats, todayAttendance] = await Promise.all([
     Employee.aggregate([

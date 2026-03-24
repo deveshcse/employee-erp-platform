@@ -7,10 +7,10 @@ import { NotFoundError, ConflictError } from "@/utils/errors.util.js";
 import {
   type CreateEmployeeInput,
   type UpdateEmployeeInput,
-  type ListEmployeesQuery,
 } from "../schemas/employee.schema.js";
 import { generateDocumentNumber } from "@/utils/document-number.util.js";
-import { getPaginationSkip } from "@/utils/pagination.util.js";
+import { type PaginationQuery } from "@/types/index.js";
+import { getPaginationSkip, buildMongooseQuery } from "@/utils/query.util.js";
 
 // ---------------------------------------------------------------------------
 // createEmployee
@@ -114,21 +114,21 @@ export async function createEmployee(
 // ---------------------------------------------------------------------------
 export async function listEmployees(
   companyId: string,
-  query: ListEmployeesQuery
+  query: PaginationQuery,
+  search?: string
 ) {
-  const filter: Record<string, unknown> = {
-    companyId: new mongoose.Types.ObjectId(companyId),
-  };
+  const { filter, sort } = buildMongooseQuery(query);
+  
+  // Enforce company boundary
+  filter.companyId = new mongoose.Types.ObjectId(companyId);
 
-  if (query.status) filter["status"] = query.status;
-  if (query.department) filter["department"] = query.department;
-  if (query.search) {
-    filter["$text"] = { $search: query.search };
+  if (search) {
+    filter["$text"] = { $search: search };
   }
 
   const [employees, total] = await Promise.all([
     Employee.find(filter)
-      .sort({ createdAt: -1 })
+      .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
     Employee.countDocuments(filter),
