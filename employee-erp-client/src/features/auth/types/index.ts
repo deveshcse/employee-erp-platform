@@ -17,21 +17,21 @@ export interface AuthData {
   refreshToken?: string;
 }
 
-export interface LoginResponse {
-  statusCode: number;
-  data: AuthData;
-  message: string;
-  success: boolean;
-}
-
-export interface ApiResponse<T> {
-  statusCode: number;
+export interface SuccessResponse<T = unknown> {
+  success: true;
   data: T;
-  message: string;
-  success: boolean;
 }
 
-export interface AuthError {
-  message: string;
-  status?: number;
+export interface ErrorResponse {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
 }
+
+export type ApiResponse<T = unknown> = SuccessResponse<T> | ErrorResponse;
+
+export type LoginResponse = ApiResponse<AuthData>;
+

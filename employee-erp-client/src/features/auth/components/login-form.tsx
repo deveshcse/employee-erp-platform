@@ -47,10 +47,11 @@ export function LoginForm({
         toast.success("Login successful");
         navigate("/dashboard", { replace: true });
       } else {
-        toast.error(response.message || "Login failed");
+        toast.error(response.error.message || "Login failed");
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Something went wrong. Please try again.");
+      const errorMessage = error.response?.data?.error?.message || error.message || "Something went wrong. Please try again.";
+      toast.error(errorMessage);
     }
   };
 

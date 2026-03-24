@@ -4,7 +4,6 @@ import { connectDB, disconnectDB } from "@/config/database.js";
 import { env } from "@/config/env.js";
 import { logger } from "@/config/logger.js";
 import { initializeSocket, getIO } from "@/socket/socket.service.js";
-import { seedSuperAdmin } from "@/utils/seeder.util.js";
 
 // ---------------------------------------------------------------------------
 // Startup sequence:
@@ -24,8 +23,6 @@ async function bootstrap(): Promise<void> {
   // 1. Database
   await connectDB();
 
-  // 2. Seed initial data
-  await seedSuperAdmin();
 
   // 3. Express app
   const app = createApp();
