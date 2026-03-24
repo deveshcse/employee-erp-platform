@@ -43,6 +43,9 @@ export interface PaginationQuery {
   limit: number;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
+  select?: string;    // e.g. "name,price"
+  include?: string;   // e.g. "brand,category"
+  search?: string;
   filters?: Record<string, any>;
 }
 

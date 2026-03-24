@@ -48,15 +48,18 @@ export async function listLeads(
   query: PaginationQuery,
   search?: string
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   if (search) filter["$text"] = { $search: search };
 
   const [leads, total] = await Promise.all([
     Lead.find(filter)
-      .populate("assignedTo", "fullName employeeId")
-      .populate("createdBy", "name email")
+      .select(select || "")
+      .populate(populate || [
+        { path: "assignedTo", select: "fullName employeeId" },
+        { path: "createdBy", select: "name email" },
+      ])
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
@@ -166,11 +169,13 @@ export async function listQuotations(
   companyId: string,
   query: PaginationQuery
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   const [quotations, total] = await Promise.all([
     Quotation.find(filter)
+      .select(select || "")
+      .populate(populate || [])
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
@@ -233,11 +238,13 @@ export async function listInvoices(
   companyId: string,
   query: PaginationQuery
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   const [invoices, total] = await Promise.all([
     Invoice.find(filter)
+      .select(select || "")
+      .populate(populate || [])
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),

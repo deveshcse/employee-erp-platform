@@ -132,7 +132,7 @@ export async function listPayslips(
   companyId: string,
   query: PaginationQuery
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   if (filter.employeeId) {
@@ -144,7 +144,8 @@ export async function listPayslips(
 
   const [payslips, total] = await Promise.all([
     Payslip.find(filter)
-      .populate("employeeId", "fullName employeeId department")
+      .select(select || "")
+      .populate(populate || "employeeId")
       .sort(finalSort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),

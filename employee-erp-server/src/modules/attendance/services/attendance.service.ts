@@ -64,7 +64,7 @@ export async function listAttendance(
   companyId: string,
   query: PaginationQuery
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   // Handle specific Attendance filters
@@ -90,10 +90,10 @@ export async function listAttendance(
     delete filter.month;
     delete filter.year;
   }
-
   const [records, total] = await Promise.all([
     Attendance.find(filter)
-      .populate("employeeId", "fullName employeeId department")
+      .select(select || "")
+      .populate(populate || "employeeId")
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),

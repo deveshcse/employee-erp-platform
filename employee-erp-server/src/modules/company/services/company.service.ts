@@ -104,7 +104,7 @@ export async function listCompanies(
   query: PaginationQuery,
   search?: string
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
 
   if (search) {
     filter["$text"] = { $search: search };
@@ -112,7 +112,8 @@ export async function listCompanies(
 
   const [companies, total] = await Promise.all([
     Company.find(filter)
-      .populate("adminId", "name email")
+      .select(select || "")
+      .populate(populate || "adminId")
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),

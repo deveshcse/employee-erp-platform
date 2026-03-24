@@ -117,7 +117,7 @@ export async function listEmployees(
   query: PaginationQuery,
   search?: string
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   
   // Enforce company boundary
   filter.companyId = new mongoose.Types.ObjectId(companyId);
@@ -128,6 +128,8 @@ export async function listEmployees(
 
   const [employees, total] = await Promise.all([
     Employee.find(filter)
+      .select(select || "")
+      .populate(populate || [])
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),

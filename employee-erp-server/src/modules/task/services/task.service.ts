@@ -63,7 +63,7 @@ export async function listTasks(
   requestingRole: Role,
   search?: string
 ) {
-  const { filter, sort } = buildMongooseQuery(query);
+  const { filter, sort, select, populate } = buildMongooseQuery(query);
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   // Employees can only see their own tasks.
@@ -82,8 +82,11 @@ export async function listTasks(
 
   const [tasks, total] = await Promise.all([
     Task.find(filter)
-      .populate("assignedTo", "fullName employeeId")
-      .populate("assignedBy", "name email")
+      .select(select || "")
+      .populate(populate || [
+        { path: "assignedTo", select: "fullName employeeId" },
+        { path: "assignedBy", select: "name email" },
+      ])
       .sort(sort)
       .skip(getPaginationSkip(query.page, query.limit))
       .limit(query.limit),
