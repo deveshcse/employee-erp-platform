@@ -1,7 +1,7 @@
 export type UserRole = 'SUPER_ADMIN' | 'COMPANY_ADMIN' | 'EMPLOYEE';
 
 export interface User {
-  _id: string;
+  id: string; // Changed from _id to match backend service
   name: string;
   email: string;
   role: UserRole;
@@ -14,7 +14,7 @@ export interface User {
 export interface AuthData {
   user: User;
   accessToken: string;
-  refreshToken: string;
+  refreshToken?: string;
 }
 
 export interface LoginResponse {

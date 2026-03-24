@@ -39,6 +39,13 @@ export interface LoginResult {
 export interface RefreshResult {
   accessToken: string;
   refreshToken: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    companyId: string | null;
+  };
   expiresAt: Date;
 }
 
@@ -239,6 +246,13 @@ export async function refresh(refreshToken: string): Promise<RefreshResult> {
   return {
     accessToken: newAccessToken,
     refreshToken: newRefreshToken,
+    user: {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      companyId: user.companyId?.toString() ?? null,
+    },
     expiresAt,
   };
 }

@@ -66,8 +66,8 @@ export async function refresh(
 ): Promise<void> {
   try {
     // Cookie takes priority over body.
-    const cookies = req.cookies as Record<string, string | undefined>;
-    const body = req.body as { refreshToken?: string };
+    const cookies = (req.cookies || {}) as Record<string, string | undefined>;
+    const body = (req.body || {}) as { refreshToken?: string };
     const refreshToken = cookies[COOKIE_NAMES.REFRESH_TOKEN] ?? body.refreshToken;
 
     if (!refreshToken) {
@@ -80,6 +80,7 @@ export async function refresh(
     res.cookie(COOKIE_NAMES.REFRESH_TOKEN, result.refreshToken, getRefreshCookieOptions());
 
     sendSuccess(res, {
+      user: result.user,
       accessToken: result.accessToken,
       expiresAt: result.expiresAt,
     });

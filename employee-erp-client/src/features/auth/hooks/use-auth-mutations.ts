@@ -18,5 +18,5 @@ export const useLogoutMutation = createApiMutation<ApiResponse<null>, void>({
 
 export const useRefreshMutation = createApiMutation<ApiResponse<AuthData>, void>({
   method: "POST",
-  url: "/auth/refresh-token",
+  url: "/auth/refresh",
 });

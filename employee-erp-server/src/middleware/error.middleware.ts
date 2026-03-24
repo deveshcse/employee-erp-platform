@@ -33,21 +33,25 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   // ── 1. Our own operational errors ────────────────────────────────────────
-  if (error instanceof AppError) {
+  // We check for isOperational property to handle cross-context errors (common in ESM/Vitest)
+  const isAppError = error instanceof AppError || (error && typeof error === 'object' && 'isOperational' in error && (error as any).isOperational === true);
+
+  if (isAppError) {
+    const appError = error as AppError;
     // Log 5xx errors as error, 4xx as warn (they're expected client mistakes).
-    if (error.statusCode >= 500) {
+    if (appError.statusCode >= 500) {
       logger.error(
-        { err: error, req: { method: req.method, url: req.url } },
-        error.message
+        { err: appError, req: { method: req.method, url: req.url } },
+        appError.message
       );
     } else {
       logger.warn(
-        { code: error.code, req: { method: req.method, url: req.url } },
-        error.message
+        { code: appError.code, req: { method: req.method, url: req.url } },
+        appError.message
       );
     }
 
-    sendError(res, error.code, error.message, error.statusCode, error.details);
+    sendError(res, appError.code, appError.message, appError.statusCode, appError.details);
     return;
   }
 

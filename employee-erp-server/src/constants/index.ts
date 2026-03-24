@@ -2,9 +2,9 @@
 // Roles — the three tiers in the system hierarchy.
 // ---------------------------------------------------------------------------
 export const ROLES = {
-  SUPER_ADMIN: "SuperAdmin",
-  COMPANY_ADMIN: "CompanyAdmin",
-  EMPLOYEE: "Employee",
+  SUPER_ADMIN: "SUPER_ADMIN",
+  COMPANY_ADMIN: "COMPANY_ADMIN",
+  EMPLOYEE: "EMPLOYEE",
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];

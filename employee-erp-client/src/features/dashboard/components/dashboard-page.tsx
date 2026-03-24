@@ -85,7 +85,7 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-4 pb-4 md:gap-6 md:pb-6">
       <PageHeader
-        title={`${user?.role?.replaceAll("_", " ") || ""} Dashboard Overview`}
+        title={`${user?.role?.toLowerCase().replaceAll("_", " ") || ""} Dashboard Overview`}
         description="Monitor your business performance, recent activities, and key metrics at a glance."
       />
 
