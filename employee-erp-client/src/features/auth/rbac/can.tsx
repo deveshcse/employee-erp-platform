@@ -12,7 +12,7 @@ interface CanProps {
 
 export function Can({ perform, on, children, fallback = null }: CanProps) {
   const { user } = useAuth();
-  
+
   const isAllowed = hasPermission(user?.role, on, perform);
 
   if (isAllowed) {

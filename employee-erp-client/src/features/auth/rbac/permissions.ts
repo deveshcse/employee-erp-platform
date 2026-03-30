@@ -41,7 +41,12 @@ export function hasPermission(
 ): boolean {
   if (!role) return false;
   
-  const rolePermissions = permissions[role as Role];
+  // Normalize role to SCREAMING_SNAKE_CASE to handle inconsistencies (e.g., 'SuperAdmin' -> 'SUPER_ADMIN')
+  const normalizedRole = role
+    .replace(/([a-z])([A-Z])/g, '$1_$2')
+    .toUpperCase() as Role;
+  
+  const rolePermissions = permissions[normalizedRole];
   if (!rolePermissions) return false;
 
   const allowedActions = rolePermissions[resource];

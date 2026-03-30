@@ -31,6 +31,7 @@ export interface LoginResult {
     email: string;
     role: string;
     companyId: string | null;
+    employeeId: string | null;
   };
   sessionId: string;
   expiresAt: Date;
@@ -45,6 +46,7 @@ export interface RefreshResult {
     email: string;
     role: string;
     companyId: string | null;
+    employeeId: string | null;
   };
   expiresAt: Date;
 }
@@ -147,6 +149,7 @@ export async function login(
       email: user.email,
       role: user.role,
       companyId: user.companyId?.toString() ?? null,
+      employeeId: user.employeeId?.toString() ?? null,
     },
     sessionId: session._id.toString(),
     expiresAt,
@@ -252,6 +255,7 @@ export async function refresh(refreshToken: string): Promise<RefreshResult> {
       email: user.email,
       role: user.role,
       companyId: user.companyId?.toString() ?? null,
+      employeeId: user.employeeId?.toString() ?? null,
     },
     expiresAt,
   };

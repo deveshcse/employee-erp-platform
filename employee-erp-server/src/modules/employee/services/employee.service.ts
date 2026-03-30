@@ -78,6 +78,7 @@ export async function createEmployee(
             password: input.password,
             role: ROLES.EMPLOYEE,
             companyId: new mongoose.Types.ObjectId(companyId),
+            employeeId: employee!._id,
           },
         ],
         { session }
