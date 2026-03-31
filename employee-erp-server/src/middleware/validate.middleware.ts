@@ -29,7 +29,8 @@ export function validate(schema: ZodSchema, target: ValidationTarget = "body") {
 
       if (!result.success) {
         const details = formatZodError(result.error);
-        throw new ValidationError(`Validation failed on request ${target}`, details);
+        const primaryMessage = details[0]?.message || `Validation failed on request ${target}`;
+        throw new ValidationError(primaryMessage, details);
       }
 
       // Replace raw input with the coerced/transformed Zod output.

@@ -39,11 +39,11 @@ export const createCompanySchema = z.object({
       .trim(),
 
     gstNumber: z
-      .string()
+      .preprocess((val) => (val === "" ? null : val), z.string()
       .regex(gstRegex, "Please provide a valid GST number")
       .toUpperCase()
-      .optional()
-      .nullable(),
+      .nullable()
+      .optional()),
   }),
 
   // Initial admin account for this company
@@ -80,7 +80,12 @@ export const updateCompanySchema = z.object({
   email: z.string().email().toLowerCase().trim().optional(),
   address: z.string().min(5).max(500).trim().optional(),
   contactNumber: z.string().regex(phoneRegex).trim().optional(),
-  gstNumber: z.string().regex(gstRegex).toUpperCase().optional().nullable(),
+  gstNumber: z
+    .preprocess((val) => (val === "" ? null : val), z.string()
+    .regex(gstRegex)
+    .toUpperCase()
+    .nullable()
+    .optional()),
   isActive: z.boolean().optional(),
 });
 
