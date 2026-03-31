@@ -58,7 +58,7 @@ export interface DataTableProps<TData, TValue> {
   /** Controlled search value — sync with parent state so resets are reflected. */
   searchValue?: string;
   /** Called when the user clicks a sortable column header. */
-  onSortChange?: (sortBy: string, order: "asc" | "desc") => void;
+  onSortChange?: (sortBy: string | undefined, order: "asc" | "desc" | undefined) => void;
   /** Pass the current sort state from the parent so headers show the correct indicator. */
   sorting?: SortingState;
   /** Show loading skeleton rows while data is being fetched. */
@@ -114,7 +114,6 @@ export function DataTable<TData, TValue>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    // Tell TanStack Table that sorting & pagination are handled server-side
     manualSorting: true,
     manualPagination: true,
     pageCount: totalPages,
@@ -130,6 +129,8 @@ export function DataTable<TData, TValue>({
         typeof updater === "function" ? updater(sorting) : updater;
       if (next.length > 0) {
         onSortChange(next[0].id, next[0].desc ? "desc" : "asc");
+      } else {
+        onSortChange(undefined, undefined);
       }
     },
   });
@@ -152,8 +153,8 @@ export function DataTable<TData, TValue>({
       )}
 
       {/* Table */}
-      <div className={cn("rounded-md border", className)}>
-        <Table>
+      <div className={cn("rounded-md border min-h-[calc(100vh-300px)] overflow-x-auto", className)}>
+        <Table className="table-fixed w-full">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -164,11 +165,13 @@ export function DataTable<TData, TValue>({
                   return (
                     <TableHead
                       key={header.id}
+                      style={{ width: header.getSize() }}
                       onClick={() => {
                         if (!canSort || !onSortChange) return;
                         header.column.toggleSorting(sorted === "asc");
                       }}
                       className={cn(
+                        "relative",
                         canSort && onSortChange
                           ? "cursor-pointer select-none"
                           : "cursor-default"
@@ -204,8 +207,11 @@ export function DataTable<TData, TValue>({
             {isLoading ? (
               Array.from({ length: numSkeletonRows }).map((_, rowIdx) => (
                 <TableRow key={`skeleton-${rowIdx}`}>
-                  {columns.map((_, colIdx) => (
-                    <TableCell key={`skeleton-${rowIdx}-${colIdx}`}>
+                  {table.getHeaderGroups()[0].headers.map((header) => (
+                    <TableCell 
+                      key={`skeleton-${rowIdx}-${header.id}`}
+                      style={{ width: header.getSize() }}
+                    >
                       <Skeleton className="h-4 w-full" />
                     </TableCell>
                   ))}
@@ -215,7 +221,10 @@ export function DataTable<TData, TValue>({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell 
+                      key={cell.id}
+                      style={{ width: cell.column.getSize() }}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -276,6 +285,79 @@ export function DataTable<TData, TValue>({
   );
 }
 
+
+
+// =============================================================================
+// Hook: useDataTable
+// =============================================================================
+export interface UseDataTableOptions {
+  initialPage?: number;
+  initialPageSize?: number;
+  initialSearch?: string;
+  initialSorting?: SortingState;
+  extraParams?: Record<string, unknown>;
+}
+
+export function useDataTable({
+  initialPage = 1,
+  initialPageSize = 20,
+  initialSearch = "",
+  initialSorting = [],
+  extraParams = {},
+}: UseDataTableOptions = {}) {
+  const [page, setPage] = React.useState(initialPage);
+  const [pageSize, setPageSize] = React.useState(initialPageSize);
+  const [search, setSearch] = React.useState(initialSearch);
+  const [sorting, setSorting] = React.useState<SortingState>(initialSorting);
+
+  const onPageChange = React.useCallback((p: number) => {
+    setPage(p);
+  }, []);
+
+  const onSearch = React.useCallback((s: string) => {
+    setSearch(s);
+    setPage(1);
+  }, []);
+
+  const onSortChange = React.useCallback((sortBy: string | undefined, order: "asc" | "desc" | undefined) => {
+    if (!sortBy || !order) {
+      setSorting([]);
+    } else {
+      setSorting([{ id: sortBy, desc: order === "desc" }]);
+    }
+    setPage(1);
+  }, []);
+
+  return {
+    state: {
+      page,
+      pageSize,
+      search,
+      sorting,
+    },
+    queryParams: React.useMemo(() => ({
+      page,
+      pageSize,
+      search: search || undefined,
+      sortBy: sorting[0]?.id || undefined,
+      sortOrder: (sorting[0]?.desc ? "desc" : "asc") as "asc" | "desc" | undefined,
+      ...extraParams,
+    }), [page, pageSize, search, sorting, extraParams]),
+    tableProps: {
+      page,
+      pageSize,
+      searchValue: search,
+      sorting,
+      onPageChange,
+      onSearch,
+      onSortChange,
+    },
+    setPage,
+    setPageSize,
+    setSearch,
+    setSorting,
+  };
+}
 
 // =============================================================================
 // USAGE EXAMPLE

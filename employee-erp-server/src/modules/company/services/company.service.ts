@@ -115,12 +115,12 @@ export async function listCompanies(
       .select(select || "")
       .populate(populate || "adminId")
       .sort(sort)
-      .skip(getPaginationSkip(query.page, query.limit))
-      .limit(query.limit),
+      .skip(getPaginationSkip(query.page, query.pageSize))
+      .limit(query.pageSize),
     Company.countDocuments(filter),
   ]);
 
-  return { companies, total };
+  return { companies, totalCount: total };
 }
 
 // ---------------------------------------------------------------------------

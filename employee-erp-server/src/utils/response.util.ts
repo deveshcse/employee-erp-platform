@@ -64,15 +64,15 @@ export function sendError(
 // ---------------------------------------------------------------------------
 export function buildPaginationMeta(
   page: number,
-  limit: number,
+  pageSize: number,
   total: number
 ): ResponseMeta {
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.ceil(total / pageSize);
 
   return {
     pagination: {
       page,
-      limit,
+      pageSize,
       total,
       totalPages,
       hasNextPage: page < totalPages,

@@ -52,7 +52,7 @@ export interface PaginationQuery {
 export interface ResponseMeta {
   pagination?: {
     page: number;
-    limit: number;
+    pageSize: number;
     total: number;
     totalPages: number;
     hasNextPage: boolean;

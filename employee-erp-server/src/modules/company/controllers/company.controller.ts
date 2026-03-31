@@ -41,16 +41,16 @@ export async function listCompanies(
     const query = parseAdvancedQuery(req);
     const search = req.query["search"] as string | undefined;
 
-    const { companies, total } = await companyService.listCompanies(
+    const { companies, totalCount } = await companyService.listCompanies(
       query,
       search
     );
 
     sendSuccess(
       res,
-      { companies },
+      { companies, totalCount },
       HTTP_STATUS.OK,
-      buildPaginationMeta(query.page, query.limit, total)
+      buildPaginationMeta(query.page, query.pageSize, totalCount)
     );
   } catch (error) {
     next(error);

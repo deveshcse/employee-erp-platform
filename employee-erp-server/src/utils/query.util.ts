@@ -59,6 +59,8 @@ export function parseAdvancedQuery(req: Request): PaginationQuery {
     search: rawSearch,
     ...rest
   } = req.query;
+  console.log("----------------------------------------------")
+  console.log(req.query);
 
   // ---------------- Pagination ----------------
   const page = Math.max(
