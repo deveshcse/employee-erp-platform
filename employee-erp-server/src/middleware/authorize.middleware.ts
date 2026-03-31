@@ -28,7 +28,11 @@ export function authorize(resource: Resource, action: Action) {
       if (!req.user) {
         throw new UnauthorizedError();
       }
-
+      console.table({
+        role: req.user.role,
+        resource,
+        action,
+      });
       const allowed = hasPermission(req.user.role, resource, action);
       if (!allowed) {
         throw new ForbiddenError();

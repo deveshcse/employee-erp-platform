@@ -1,4 +1,4 @@
-export type UserRole = 'SUPER_ADMIN' | 'COMPANY_ADMIN' | 'EMPLOYEE';
+export type UserRole = 'super_admin' | 'company_admin' | 'employee';
 
 export interface User {
   id: string; // Changed from _id to match backend service

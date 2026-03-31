@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
 import { 
   Building2, 
   UserPlus, 
@@ -34,24 +33,10 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { useCreateCompanyMutation } from "../hooks/use-company-mutations";
-import type { CreateCompanyResponse } from "../types";
+import type { CreateCompanyResponse, CreateCompanyInput } from "../types";
+import { companySchema } from "../schemas/company.schema";
 
-const companySchema = z.object({
-  company: z.object({
-    name: z.string().min(2, "Company name must be at least 2 characters"),
-    email: z.string().email("Invalid company email"),
-    address: z.string().min(5, "Address must be at least 5 characters"),
-    contactNumber: z.string().min(10, "Contact number must be at least 10 characters"),
-    gstNumber: z.string().optional(),
-  }),
-  admin: z.object({
-    name: z.string().min(2, "Admin name must be at least 2 characters"),
-    email: z.string().email("Invalid admin email"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-  }),
-});
-
-type FormValues = z.infer<typeof companySchema>;
+type FormValues = CreateCompanyInput;
 
 export function AddCompanyDialog() {
   const [open, setOpen] = useState(false);

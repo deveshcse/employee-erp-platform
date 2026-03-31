@@ -127,11 +127,11 @@ userSchema.index({ companyId: 1, isActive: 1 });
 // Regular function (not arrow) so Mongoose binds `this` as the document.
 // ---------------------------------------------------------------------------
 userSchema.pre("save", async function () {
-  // 1. Normalize role — ensure it's always SCREAMING_SNAKE_CASE (e.g., 'SuperAdmin' -> 'SUPER_ADMIN')
+  // 1. Normalize role — ensure it's always lowercase snake_case (e.g., 'SuperAdmin' -> 'super_admin')
   if (this.isModified("role") && this.role) {
     this.role = this.role
       .replace(/([a-z])([A-Z])/g, "$1_$2")
-      .toUpperCase() as Role;
+      .toLowerCase() as Role;
   }
 
   // 2. Hash password whenever it is modified.
