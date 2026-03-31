@@ -105,7 +105,7 @@ export async function listCompanies(
   search?: string
 ) {
   const { filter, sort, select, populate } = buildMongooseQuery(query);
-
+  console.info({ filter, sort, select, populate });
   if (search) {
     filter["$text"] = { $search: search };
   }

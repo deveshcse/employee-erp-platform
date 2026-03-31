@@ -1,5 +1,5 @@
 import { type Request, type Response, type NextFunction } from "express";
-import { type ZodSchema, ZodError } from "zod";
+import { type ZodType, ZodError } from "zod";
 import { ValidationError } from "@/utils/errors.util.js";
 
 // ---------------------------------------------------------------------------
@@ -22,7 +22,7 @@ type ValidationTarget = "body" | "params" | "query";
 //   router.post("/login", validate(loginSchema, "body"), authController.login)
 //   router.get("/:id", validate(idParamSchema, "params"), controller.getOne)
 // ---------------------------------------------------------------------------
-export function validate(schema: ZodSchema, target: ValidationTarget = "body") {
+export function validate(schema: ZodType, target: ValidationTarget = "body") {
   return (req: Request, _res: Response, next: NextFunction): void => {
     try {
       const result = schema.safeParse(req[target]);
