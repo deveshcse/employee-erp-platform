@@ -105,9 +105,17 @@ export async function listCompanies(
   search?: string
 ) {
   const { filter, sort, select, populate } = buildMongooseQuery(query);
-  console.info({ filter, sort, select, populate });
+
+  logger.info({ search, filter, sort, select, populate });
+
   if (search) {
-    filter["$text"] = { $search: search };
+    const searchRegex = new RegExp(search, "i");
+    filter["$or"] = [
+      { name: searchRegex },
+      { email: searchRegex },
+      { contactNumber: searchRegex },
+      { gstNumber: searchRegex },
+    ];
   }
 
   const [companies, total] = await Promise.all([

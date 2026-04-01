@@ -124,7 +124,15 @@ export async function listEmployees(
   filter.companyId = new mongoose.Types.ObjectId(companyId);
 
   if (search) {
-    filter["$text"] = { $search: search };
+    const searchRegex = new RegExp(search, "i");
+    filter["$or"] = [
+      { fullName: searchRegex },
+      { email: searchRegex },
+      { phoneNumber: searchRegex },
+      { department: searchRegex },
+      { designation: searchRegex },
+      { employeeId: searchRegex }
+    ];
   }
 
   const [employees, total] = await Promise.all([
@@ -132,8 +140,8 @@ export async function listEmployees(
       .select(select || "")
       .populate(populate || [])
       .sort(sort)
-      .skip(getPaginationSkip(query.page, query.limit))
-      .limit(query.limit),
+      .skip(getPaginationSkip(query.page, query.pageSize))
+      .limit(query.pageSize),
     Employee.countDocuments(filter),
   ]);
 

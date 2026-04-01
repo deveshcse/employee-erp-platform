@@ -109,8 +109,9 @@ employeeSchema.index({ companyId: 1, employeeId: 1 }, { unique: true });
 employeeSchema.index({ companyId: 1, email: 1 }, { unique: true });
 employeeSchema.index({ companyId: 1, status: 1 });
 employeeSchema.index({ companyId: 1, department: 1 });
-// Text search on name within a company
-employeeSchema.index({ fullName: "text", email: "text" });
+employeeSchema.index({ companyId: 1, fullName: 1 });
+employeeSchema.index({ companyId: 1, phoneNumber: 1 });
+employeeSchema.index({ companyId: 1, designation: 1 });
 
 // ---------------------------------------------------------------------------
 // Model
