@@ -90,21 +90,27 @@ export function DataTable<TData, TValue>({
   // ── Local search state (controlled from parent via `searchValue`) ──────────
   const [localSearch, setLocalSearch] = React.useState(searchValue);
 
-  // Keep local input in sync if parent resets searchValue
-  React.useEffect(() => {
-    setLocalSearch(searchValue);
-  }, [searchValue]);
+  // Keep local input in sync if parent resets searchValue externally.
+  // We use a ref to track the last value we reported to the parent.
+  const lastReportedSearchRef = React.useRef(searchValue);
 
   const debouncedSearch = useDebounce(localSearch, 400);
 
   // Fire onSearch only when debounced value actually changes
-  const prevDebouncedRef = React.useRef(debouncedSearch);
   React.useEffect(() => {
-    if (debouncedSearch !== prevDebouncedRef.current) {
-      prevDebouncedRef.current = debouncedSearch;
+    if (debouncedSearch !== lastReportedSearchRef.current) {
+      lastReportedSearchRef.current = debouncedSearch;
       onSearch?.(debouncedSearch);
     }
   }, [debouncedSearch, onSearch]);
+
+  React.useEffect(() => {
+    // Only update local state if parent forced a value different from what we last reported
+    if (searchValue !== lastReportedSearchRef.current) {
+      setLocalSearch(searchValue);
+      lastReportedSearchRef.current = searchValue;
+    }
+  }, [searchValue]);
 
   // ── Pagination math ────────────────────────────────────────────────────────
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -148,7 +154,7 @@ export function DataTable<TData, TValue>({
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
           className="max-w-sm"
-          disabled={isLoading}
+          // Removed `disabled={isLoading}` to prevent input from losing focus as user types
         />
       )}
 
